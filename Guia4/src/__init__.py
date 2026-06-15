@@ -7,3 +7,5 @@ from .resposta import Resposta
 from .respostadiscursiva import RespostaDiscursiva
 from .respostaobjetiva import RespostaObjetiva
 from .tentativaquestionario import TentativaQuestionario
+from .llmservice import LLMService
+from .correcao import Correcao
