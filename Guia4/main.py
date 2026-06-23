@@ -1,37 +1,46 @@
 import os
 from src.perguntadiscursiva import PerguntaDiscursiva
-from src.correcao import Correcao
+from src.llmservice import LLMService
 
 def main():
-    print("=== Iniciando Teste do Sistema de Quiz com LLM (Guia 4) ===")
-    
-    
+    print("=== Iniciando Teste do Sistema de Quiz com LLM (Guia 4) ===\n")
+
+    # 1. Verificação da API Key
     if not os.environ.get("GROQ_API_KEY"):
-        print("\n⚠️ AVISO: A variável de ambiente GROQ_API_KEY não foi detectada.")
+        print("⚠️ AVISO: A variável de ambiente GROQ_API_KEY não foi detectada.")
         print("Defina-a no terminal antes de rodar: set GROQ_API_KEY=sua_chave\n")
-    
-    
-    pergunta = PerguntaDiscursiva()
-    pergunta.texto = "Explique o que é Encapsulamento em Programação Orientada a Objetos."
-    pergunta.resposta_esperada = "É o mecanismo que esconde os detalhes internos de uma classe e protege os dados usando modificadores de acesso (privado/protegido) e métodos getters/setters."
+        return
 
+    # 2. Criando a pergunta discursiva
+    enunciado = "O que é encapsulamento em Programação Orientada a Objetos?"
+    gabarito = "É o mecanismo que restringe o acesso direto aos componentes de um objeto, utilizando modificadores de acesso e métodos getters/setters."
+    
+    pergunta = PerguntaDiscursiva(texto=enunciado, pontuacao=1.0, resposta_correta=gabarito)
 
-    resposta_do_aluno = "Serve para esconder os dados do código lá dentro da classe usando private para ninguém mexer direto e usar métodos para acessar."
-    
-    print(f"\nQuestão: {pergunta.texto}")
-    print(f"Resposta do Aluno: '{resposta_do_aluno}'")
-    print("\nEnviando para correção na API do Groq (Llama 3)... Aguarde...")
-    
-    # 4. Executando a correção através da classe utilitária
-    resultado = Correcao.corrigir_discursiva(pergunta, resposta_do_aluno)
-    
-    # 5. Exibindo o veredito da Inteligência Artificial
-    print("\n================ RESULTADO DA CORREÇÃO ================")
-    print(f"Acertou?      : {resultado.get('correta')}")
-    print(f"Pontuação (0-1): {resultado.get('pontuacao')}")
-    print(f"Feedback      : {resultado.get('feedback')}")
-    print(f"Explicação    : {resultado.get('explicacao')}")
-    print("=======================================================")
+    # 3. Simulando a resposta de um aluno
+    resposta_estudante = "Encapsulamento serve para esconder os dados de uma classe dentro dela e proteger com private, usando métodos para acessar."
+
+    print(f"Enunciado da Pergunta: {pergunta.texto}")
+    print(f"Gabarito Esperado: {pergunta.resposta_correta}")
+    print(f"Resposta do Aluno: {resposta_estudante}\n")
+
+    # 4. Chamando o serviço de correção com validação de retorno
+    print("Enviando resposta para avaliação da IA...")
+    try:
+        servico_llm = LLMService()
+        resultado = servico_llm.corrigir_resposta(pergunta, resposta_estudante)
+        
+        # Evita o erro de "too many values to unpack" caso a API falhe e retorne string
+        if isinstance(resultado, tuple) and len(resultado) == 2:
+            nota, feedback = resultado
+            print("\n=== RESULTADO DA AVALIAÇÃO ===")
+            print(f"Nota Atribuída: {nota} / {pergunta.pontuacao}")
+            print(f"Feedback da IA: {feedback}")
+        else:
+            print(f"\n❌ O serviço da LLM retornou um aviso/erro: {resultado}")
+        
+    except Exception as e:
+        print(f"\n❌ Erro crítico ao processar a correção pela LLM: {e}")
 
 if __name__ == "__main__":
     main()
