@@ -1,4 +1,5 @@
-﻿﻿from Guia3.src import *
+﻿from Guia3.src import *
+
 
 def main():
     pass
