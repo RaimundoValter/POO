@@ -1,17 +1,17 @@
 
-from membro import Membro
+from src.membro import Membro
 
 class Funcionario(Membro):
     def __init__(self, nome, idade, genero, email, contato, endereco, CPF, cargo, salario_base, 
                  carteira_trabalho, tipo_contrato, data_contratacao, horario_entrada, horario_saida,
                  banco, agencia, conta, nome_responsavel = None, contato_responsavel = None,
-                 nome_social = None, necessidades_especiais = None):
+                 nome_social = None, necessidades_especiais = None, foto = None):
         
         if idade < 14 or (tipo_contrato.upper() == "ESTAGIARIO" and idade < 18):
             if not nome_responsavel or not contato_responsavel:
                 raise ValueError(f"CONTRATAÇÃO NEGADA: O funcionário {nome} é menor de idade para o contrato {tipo_contrato}. É OBRIGATÓRIO informar o Nome e o Contato do responsável legal no ato do cadastro!")
 
-        super().__init__(nome, idade, genero, email, contato, endereco, CPF)
+        super().__init__(nome, idade, genero, email, contato, endereco, CPF, foto)
         self.cargo = cargo
         self.salario_base = salario_base
         self.carteira_trabalho = carteira_trabalho

@@ -1,13 +1,13 @@
-from membro import Membro
+from src.membro import Membro
 from datetime import datetime
 
 class Terceirizado(Membro):
     def __init__(self, nome, idade, genero, email, contato, endereco, CPF, regime_contratacao, 
                  servico_prestado, 
                  valor_servico, data_inicio, data_fim, banco, agencia, conta, empresa = None, 
-                 nome_social = None, necessidades_especiais = None):
-        super().__init__(nome, idade, genero, email, contato, endereco, CPF)
-        
+                 nome_social = None, necessidades_especiais = None, foto = None):
+        super().__init__(nome, idade, genero, email, contato, endereco, CPF, foto)
+
         self.regime_contratacao = regime_contratacao.upper()
         
         if self.regime_contratacao == "DIARISTA":

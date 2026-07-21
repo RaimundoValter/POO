@@ -1,11 +1,11 @@
-from membro import Membro
+from src.membro import Membro
 
 class Personal(Membro):
     def __init__(self, nome, idade, genero, email, contato, endereco,
                  cpf, especialidade, valor, cref, banco, agencia, conta, taxa_academia,
-                 nome_social = None, necessidades_especiais = None):
+                 nome_social = None, necessidades_especiais = None, foto = None):
         
-        super().__init__(nome, idade, genero, email, contato, endereco, cpf)
+        super().__init__(nome, idade, genero, email, contato, endereco, cpf, foto)
         self.especialidade = especialidade
         self.valor = valor
         self.cref = cref

@@ -1,5 +1,6 @@
-from membro import Membro
+from src.membro import Membro
 from datetime import datetime
+
 
 class Aluno(Membro):
     def __init__(self, nome, idade, genero, email, contato, endereco, CPF,
@@ -8,16 +9,21 @@ class Aluno(Membro):
                  nome_social=None, necessidades_especiais=None, forma_pagamento=None,
                  auto_declaracao_saude=False, objective=None, plano=None,
                  numero_cartao=None, titular_cartao=None, validade_cartao=None, cvv=None,
-                 dia_vencimento=10, data_matricula=None):
+                 dia_vencimento=10, data_matricula=None, foto=None):
 
-        # Validação para menor de 18 anos
         if idade < 18:
             if not nome_responsavel or not contato_responsavel:
                 raise ValueError("CADASTRO NEGADO: dados do responsável obrigatórios para menores de 18 anos")
             if not autorizacao_responsavel:
                 raise ValueError("CADASTRO NEGADO: autorização do responsável obrigatória")
 
-        super().__init__(nome, idade, genero, email, contato, endereco, CPF)
+        try:
+            super().__init__(nome, idade, genero, email, contato, endereco, CPF, foto)
+        except TypeError:
+            try:
+                super().__init__(nome, idade, genero, email, contato, endereco, CPF, foto=foto)
+            except TypeError:
+                super().__init__(nome, idade, genero, email, contato, endereco, CPF)
 
         self.tipo_aluno = tipo_aluno
         self.personal = personal
@@ -28,6 +34,7 @@ class Aluno(Membro):
         self.nome_social = nome_social
         self.necessidades_especiais = necessidades_especiais
         self.forma_pagamento = forma_pagamento
+        self.foto = foto
         self.auto_declaracao_saude = auto_declaracao_saude
         self.objetivo = objective
         self.plano = plano
@@ -38,19 +45,16 @@ class Aluno(Membro):
         self.infracoes = 0
         self.status_pagamento = "Em dia"
 
-        # Atributos protegidos do Cartão
         self._numero_cartao = numero_cartao
         self._titular_cartao = titular_cartao
         self._validade_cartao = validade_cartao
         self._cvv = cvv
 
-        # CORREÇÃO CRÍTICA: Definir o status ANTES de tentar adicionar o serviço/plano
         if not auto_declaracao_saude:
             self.status = "Bloqueado - Sem Declaração de Saúde"
         else:
             self.status = "Ativo"
 
-        # Agora o método adicionar_servico consegue ler o self.status sem quebrar!
         if plano:
             self.adicionar_servico(plano)
 
@@ -69,11 +73,13 @@ class Aluno(Membro):
     @property
     def cvv(self):
         return self._cvv
-
     def adicionar_servico(self, servico):
-        if self.status == "Convidado a se retirar" or "Bloqueado" in self.status:
+    
+        if self.status == "Convidado a se retirar":
             return
-
+            
+        servico_lower = servico.lower()
+      
         servico_lower = servico.lower()
 
         if "plus" in servico_lower:
@@ -138,7 +144,7 @@ class Aluno(Membro):
 
     def exibir(self):
         print("\n" + "----------------------------------------")
-        print("           INFORMAÇÕES DO ALUNO         ")
+        print("                   INFORMAÇÕES DO ALUNO         ")
         print("----------------------------------------")
         print(f"Data de Matrícula: {self.data_matricula}")
         print(f"Nome: {self.nome}")
@@ -173,5 +179,5 @@ class Aluno(Membro):
                 print(f"Responsável: {self.nome_responsavel}")
                 print(f"Contato do Responsável: {self.contato_responsavel}")
             else:
-                print("Status: ❌ NÃO AUTORIZADO")
+                print("Status: NÃO AUTORIZADO")
             print("----------------------------------------")
